@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backlog AI アシスタント Enhancement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .slide.active {
+            display: flex;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 2.8em;
+            margin-bottom: 40px;
+            color: #34495e;
+        }
+
+        h3 {
+            font-size: 2.2em;
+            margin-bottom: 30px;
+            color: #2980b9;
+        }
+
+        .subtitle {
+            font-size: 1.8em;
+            color: #7f8c8d;
+            margin-bottom: 50px;
+            font-weight: 300;
+        }
+
+        .content {
+            max-width: 1000px;
+            line-height: 1.6;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 3px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .tech-item {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .demo-section {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 30px 0;
+            border-left: 5px solid #27ae60;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .slide-number {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.1);
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .architecture-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .layer {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #3498db;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: #e74c3c;
+        }
+
+        .demo-chat {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .chat-message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .user-message {
+            background: #3498db;
+            text-align: right;
+        }
+
+        .ai-message {
+            background: #27ae60;
+        }
+
+        .highlight {
+            background: #f39c12;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: #27ae60;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+            margin: 0 auto 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- スライド1: タイトル -->
+        <div class="slide active">
+            <div class="slide-number">1/6</div>
+            <div class="logo">🤖</div>
+            <h1>Backlog AI アシスタント</h1>
+            <h2>Enhancement Project</h2>
+            <p class="subtitle">プロジェクト管理の未来を創る</p>
+            <div class="tech-stack">
+                <div class="tech-item">TypeScript</div>
+                <div class="tech-item">Go</div>
+                <div class="tech-item">AI Integration</div>
+                <div class="tech-item">Backlog API</div>
+            </div>
+        </div>
+
+        <!-- スライド2: 課題と実装説明 -->
+        <div class="slide">
+            <div class="slide-number">2/6</div>
+            <h2>📋 課題と実装アプローチ</h2>
+            <div class="content">
+                <div class="demo-section">
+                    <h3>🎯 開発課題</h3>
+                    <p>既存のBacklog AI アシスタントを補強し、<span class="highlight">より実用的で包括的</span>なプロジェクト管理支援システムを構築</p>
+                </div>
+                <div class="architecture-diagram">
+                    <div class="layer">
+                        <strong>Frontend</strong><br>
+                        TypeScript + React
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="layer">
+                        <strong>Backend</strong><br>
+                        Go + REST API
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="layer">
+                        <strong>AI Engine</strong><br>
+                        OpenAI API
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="layer">
+                        <strong>Data Source</strong><br>
+                        Backlog API
+                    </div>
+                </div>
+                <div class="demo-section">
+                    <h3>🔐 セキュリティ</h3>
+                    <p>OAuth 2.0認証 + JWT トークン管理 + データ暗号化</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- スライド3: 状況整理と可視化 -->
+        <div class="slide">
+            <div class="slide-number">3/6</div>
+            <h2>📊 状況整理と可視化</h2>
+            <div class="content">
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>プロジェクト健康度</h3>
+                        <p>進捗率、チーム活性度、リスク指標を統合した総合評価システム</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <h3>リアルタイム監視</h3>
+                        <p>課題の状態変化、コミット活動、チーム協働パターンの即時可視化</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <h3>インタラクティブダッシュボード</h3>
+                        <p>ドリルダウン可能なチャートとカスタマイズ可能なウィジェット</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <h3>異常検知</h3>
+                        <p>通常パターンからの逸脱を自動検出し、早期警告を提供</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- スライド4: 進捗レポート自動生成 -->
+        <div class="slide">
+            <div class="slide-number">4/6</div>
+            <h2>📝 進捗レポート自動生成</h2>
+            <div class="content">
+                <div class="demo-section">
+                    <h3>🤖 AI主導のレポート作成</h3>
+                    <div class="demo-chat">
+                        <div class="chat-message ai-message">
+                        <strong>AI:</strong> 週次レポートを生成しました。<br><br>
+                        📊 <strong>今週の概要</strong><br>
+                        • 完了タスク: 15件 (計画比 +2件)<br>
+                        • 進捗率: 78% (目標: 75%)<br>
+                        • チーム生産性: 高水準維持<br><br>
+                        ⚠️ <strong>注意点</strong><br>
+                        • バックエンド開発で軽微な遅延<br>
+                        • UIレビューのボトルネック検出<br><br>
+                        📈 <strong>来週の推奨アクション</strong><br>
+                        • レビュー担当者の増員<br>
+                        • 並行作業可能なタスクの特定
+                        </div>
+                    </div>
+                </div>
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">⏰</div>
+                        <h3>自動スケジューリング</h3>
+                        <p>日次・週次・月次レポートの自動生成とメール配信</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>ステークホルダー別</h3>
+                        <p>役職や関心領域に応じたカスタマイズレポート</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- スライド5: 会話式実務支援 -->
+        <div class="slide">
+            <div class="slide-number">5/6</div>
+            <h2>💬 会話式実務支援</h2>
+            <div class="content">
+                <div class="demo-section">
+                    <h3>🗣️ 自然言語での質問応答</h3>
+                    <div class="demo-chat">
+                        <div class="chat-message user-message">
+                            <strong>ユーザー:</strong> 今月中にリリースできそう？
+                        </div>
+                        <div class="chat-message ai-message">
+                            <strong>AI:</strong> 現在の進捗を分析しました。<br><br>
+                            📅 <strong>予測完了日:</strong> 8月28日 (目標: 8月31日)<br>
+                            🎯 <strong>確率:</strong> 85%<br><br>
+                            💡 <strong>リスク要因:</strong><br>
+                            • QAフェーズで2日の余裕<br>
+                            • 外部API連携に不確定要素<br><br>
+                            📋 <strong>推奨対応:</strong><br>
+                            1. QA開始を2日前倒し<br>
+                            2. API連携のモック準備<br>
+                            3. リリース判定基準の事前確認
+                        </div>
+                        <div class="chat-message user-message">
+                            <strong>ユーザー:</strong> チーム負荷状況は？
+                        </div>
+                        <div class="chat-message ai-message">
+                            <strong>AI:</strong> 📊 田中さん: 120% (要注意)<br>
+                            👍 鈴木さん: 85% (適正)<br>
+                            🆓 佐藤さん: 60% (余力あり)<br><br>
+                            💡 負荷分散の提案をしますか？
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- スライド6: 風险和瓶颈预警 -->
+        <div class="slide">
+            <div class="slide-number">6/6</div>
+            <h2>⚠️ リスク・ボトルネック予警</h2>
+            <div class="content">
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔮</div>
+                        <h3>予測分析</h3>
+                        <p>過去データとトレンドから将来のリスクを予測</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>リアルタイム警告</h3>
+                        <p>閾値超過や異常パターン検出時の即座通知</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>対策提案</h3>
+                        <p>類似ケースの成功例に基づく具体的解決策</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <h3>多チャンネル通知</h3>
+                        <p>Slack、メール、モバイルプッシュでの緊急度別通知</p>
+                    </div>
+                </div>
+                <div class="demo-section">
+                    <h3>🚨 予警例</h3>
+                    <div class="demo-chat">
+                        <div class="chat-message ai-message">
+                            <strong>🔴 緊急警告</strong><br>
+                            プロジェクト「新ECサイト」でボトルネック検出<br><br>
+                            📍 <strong>問題箇所:</strong> UIコンポーネント設計<br>
+                            ⏱️ <strong>遅延予測:</strong> 5日間<br>
+                            💥 <strong>影響範囲:</strong> リリース日程全体<br><br>
+                            💡 <strong>推奨アクション:</strong><br>
+                            1. デザイナー1名の緊急アサイン<br>
+                            2. 並行開発可能な機能の特定<br>
+                            3. 最小機能でのソフトローンチ検討
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="previousSlide()">⬅️ 前へ</button>
+        <button class="btn" onclick="toggleSpeech()">🎤 音声ON/OFF</button>
+        <button class="btn" onclick="nextSlide()">次へ ➡️</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        let speechEnabled = false;
+
+        // 日本語音声スクリプト
+        const speechTexts = [
+            "こんにちは。Backlog AI アシスタント エンハンスメント プロジェクトをご紹介します。TypeScript と Go を使用し、AI 統合による次世代プロジェクト管理システムを開発いたします。",
+            "開発課題として、既存のBacklog AI アシスタントを補強し、より実用的で包括的なプロジェクト管理支援システムを構築します。TypeScript によるフロントエンド、Go によるバックエンド、そして OpenAI API による AI エンジンを組み合わせた構成で実装いたします。",
+            "状況整理と可視化機能では、プロジェクト健康度の総合評価、リアルタイム監視、インタラクティブダッシュボード、そして異常検知システムを提供します。これにより、プロジェクトの現状を直感的に把握できます。",
+            "進捗レポート自動生成機能では、AI が主導してステークホルダー別のカスタマイズレポートを自動生成します。週次概要、注意点、推奨アクションを含む包括的なレポートを提供いたします。",
+            "会話式実務支援では、自然言語での質問に対して、リアルタイムな分析結果と具体的な推奨対応を提供します。チーム負荷状況やリリース予測など、様々な質問に即座に回答いたします。",
+            "リスクとボトルネック予警機能では、予測分析、リアルタイム警告、対策提案、多チャンネル通知を組み合わせ、問題が発生する前に適切な対応を可能にします。以上で発表を終わります。ありがとうございました。"
+        ];
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            
+            if (speechEnabled) {
+                speak(speechTexts[index]);
+            }
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        function previousSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        function toggleSpeech() {
+            speechEnabled = !speechEnabled;
+            if (speechEnabled) {
+                speak(speechTexts[currentSlide]);
+            } else {
+                speechSynthesis.cancel();
+            }
+        }
+
+        function speak(text) {
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ja-JP';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            speechSynthesis.speak(utterance);
+        }
+
+        // キーボードナビゲーション
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            } else if (e.key === 's' || e.key === 'S') {
+                toggleSpeech();
+            }
+        });
+
+        // スライド初期化
+        showSlide(0);
+    </script>
+</body>
+</html>
